@@ -1,0 +1,56 @@
+<Window x:Class="StickerCutter.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="スタンプ切り出し" Width="1180" Height="780" MinWidth="900" MinHeight="600"
+        Background="#F7F8FA" FontFamily="Yu Gothic UI">
+  <Grid Margin="20">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <TextBlock Text="スタンプ切り出し" FontSize="25" FontWeight="SemiBold" Foreground="#1F2937" />
+    <Grid Grid.Row="1" Margin="0,16,0,12">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <Button Content="画像を貼り付け (Ctrl+V)" Click="Paste_Click" Padding="16,8" Background="#2563EB" Foreground="White" BorderThickness="0" FontWeight="SemiBold" />
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
+        <TextBlock Text="列" VerticalAlignment="Center" />
+        <TextBox x:Name="ColumnsBox" Text="4" Width="38" Margin="5,0,10,0" HorizontalContentAlignment="Center" />
+        <TextBlock Text="行" VerticalAlignment="Center" />
+        <TextBox x:Name="RowsBox" Text="10" Width="38" Margin="5,0,0,0" HorizontalContentAlignment="Center" />
+      </StackPanel>
+      <Button Grid.Column="2" Content="分割し直す" Click="Split_Click" Padding="12,7" Margin="14,0,0,0" />
+      <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="20,0,0,0" VerticalAlignment="Center">
+        <TextBlock Text="保存先:" VerticalAlignment="Center" />
+        <TextBlock x:Name="OutputFolderText" Margin="7,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <Button Content="変更…" Click="ChooseFolder_Click" Padding="10,5" />
+      </StackPanel>
+      <Button Grid.Column="4" Content="PNGを保存" Click="Save_Click" Padding="18,8" Background="#059669" Foreground="White" BorderThickness="0" FontWeight="SemiBold" />
+    </Grid>
+    <Border Grid.Row="2" Background="White" BorderBrush="#DDE2EA" BorderThickness="1" CornerRadius="8" Padding="12">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <ListView x:Name="StickerList" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListView.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ListView.ItemsPanel>
+          <ListView.ItemTemplate>
+            <DataTemplate>
+              <Border Width="195" Margin="6" Padding="9" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="6">
+                <StackPanel>
+                  <Image Source="{Binding Preview}" Width="172" Height="132" Stretch="Uniform" />
+                  <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" Margin="0,8,0,0" ToolTip="保存するファイル名（拡張子は不要）" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ListView.ItemTemplate>
+        </ListView>
+      </ScrollViewer>
+    </Border>
+    <TextBlock Grid.Row="3" x:Name="StatusText" Margin="4,12,4,0" Foreground="#4B5563" Text="画像をコピーしてから「画像を貼り付け」を押してください。" />
+  </Grid>
+</Window>

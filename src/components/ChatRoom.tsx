@@ -126,6 +126,7 @@ import type { ChatRoom as ChatRoomType, Message, User, Sticker } from '../types'
 import { ChatSettings, DEFAULT_CHAT_SETTINGS } from './SettingsTab';
 import { apiUrl } from '../services/api';
 import { STICKER_SETS } from '../data/stickers';
+import { EMOJI_CATEGORIES } from '../data/emojis';
 import {
   ChevronLeft,
   ChevronRight,
@@ -201,6 +202,8 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
   const [inputText, setInputText] = useState('');
   const [showStickerPicker, setShowStickerPicker] = useState(false);
   const [activeStickerTab, setActiveStickerTab] = useState(0);
+  const [pickerMode, setPickerMode] = useState<'emoji' | 'sticker'>('emoji');
+  const [activeEmojiCategory, setActiveEmojiCategory] = useState(0);
   const [showPlusMenu, setShowPlusMenu] = useState(false);
   const [showChatMenu, setShowChatMenu] = useState(false);
   const [isNotificationsOn, setIsNotificationsOn] = useState(true);
@@ -483,7 +486,7 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
     };
   }, [isRecordingVoice]);
 
-  const handleTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setInputText(e.target.value);
     onSendTypingStatus(e.target.value.length > 0);
   };
@@ -1390,38 +1393,83 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
 
       {/* Sticker Drawer */}
       {showStickerPicker && (
-        <div className="bg-slate-100 border-t border-slate-200 z-30 flex flex-col h-56 animate-in slide-in-from-bottom-2 shrink-0">
-          {/* Sticker Categories */}
-          <div className="flex bg-slate-200 border-b border-slate-300">
-            {STICKER_SETS.map((set, idx) => (
-              <button
-                key={set.category}
-                onClick={() => setActiveStickerTab(idx)}
-                className={`px-4 py-2 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
-                  activeStickerTab === idx
-                    ? 'bg-white text-emerald-600 border-b-2 border-emerald-500'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <span>{set.icon}</span>
-                <span>{set.category}</span>
-              </button>
-            ))}
+        <div className="bg-slate-100 border-t border-slate-200 z-30 flex flex-col h-64 animate-in slide-in-from-bottom-2 shrink-0">
+          {/* モード切替タブ（絵文字 / スタンプ） */}
+          <div className="flex bg-slate-200 border-b border-slate-300 shrink-0">
+            <button
+              onClick={() => setPickerMode('emoji')}
+              className={`flex-1 py-2 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${pickerMode === 'emoji' ? 'bg-white text-emerald-600 border-b-2 border-emerald-500' : 'text-slate-600 hover:text-slate-900'}`}
+            >
+              😀 絵文字
+            </button>
+            <button
+              onClick={() => setPickerMode('sticker')}
+              className={`flex-1 py-2 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${pickerMode === 'sticker' ? 'bg-white text-emerald-600 border-b-2 border-emerald-500' : 'text-slate-600 hover:text-slate-900'}`}
+            >
+              🐻 スタンプ
+            </button>
           </div>
 
-          {/* Sticker Grid */}
-          <div className="flex-1 p-3 grid grid-cols-3 sm:grid-cols-4 gap-3 overflow-y-auto">
-            {STICKER_SETS[activeStickerTab].stickers.map((stk) => (
-              <button
-                key={stk.id}
-                onClick={() => handleSendSticker(stk)}
-                className="p-2 bg-white rounded-xl border border-slate-200 hover:border-emerald-400 hover:shadow-md transition flex flex-col items-center justify-center gap-1 group cursor-pointer"
-              >
-                <img src={stk.imageUrl} alt={stk.name} className="w-14 h-14 object-cover rounded-md group-hover:scale-105 transition" />
-                <span className="text-[10px] font-bold text-slate-700">{stk.name}</span>
-              </button>
-            ))}
-          </div>
+          {pickerMode === 'emoji' ? (
+            <>
+              {/* 絵文字カテゴリ横スクロール */}
+              <div className="flex overflow-x-auto bg-slate-200 border-b border-slate-300 shrink-0 no-scrollbar">
+                {EMOJI_CATEGORIES.map((cat, idx) => (
+                  <button
+                    key={cat.label}
+                    onClick={() => setActiveEmojiCategory(idx)}
+                    title={cat.label}
+                    className={`px-3 py-1.5 text-base shrink-0 transition cursor-pointer ${activeEmojiCategory === idx ? 'bg-white border-b-2 border-emerald-500' : 'hover:bg-slate-100'}`}
+                  >
+                    {cat.icon}
+                  </button>
+                ))}
+              </div>
+              {/* 絵文字グリッド */}
+              <div className="flex-1 overflow-y-auto p-2 grid grid-cols-8 sm:grid-cols-10 gap-0.5">
+                {EMOJI_CATEGORIES[activeEmojiCategory].emojis.map((emoji, i) => (
+                  <button
+                    key={i}
+                    onClick={() => {
+                      setInputText(prev => prev + emoji);
+                    }}
+                    className="text-xl p-1.5 hover:bg-white rounded-lg transition cursor-pointer active:scale-90 leading-none"
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              {/* スタンプカテゴリ */}
+              <div className="flex bg-slate-200 border-b border-slate-300 overflow-x-auto shrink-0 no-scrollbar">
+                {STICKER_SETS.map((set, idx) => (
+                  <button
+                    key={set.category}
+                    onClick={() => setActiveStickerTab(idx)}
+                    className={`px-4 py-2 text-xs font-bold flex items-center gap-1.5 transition shrink-0 cursor-pointer ${activeStickerTab === idx ? 'bg-white text-emerald-600 border-b-2 border-emerald-500' : 'text-slate-600 hover:text-slate-900'}`}
+                  >
+                    <span>{set.icon}</span>
+                    <span>{set.category}</span>
+                  </button>
+                ))}
+              </div>
+              {/* スタンプグリッド */}
+              <div className="flex-1 p-3 grid grid-cols-3 sm:grid-cols-4 gap-3 overflow-y-auto">
+                {STICKER_SETS[activeStickerTab].stickers.map((stk) => (
+                  <button
+                    key={stk.id}
+                    onClick={() => handleSendSticker(stk)}
+                    className="p-2 bg-white rounded-xl border border-slate-200 hover:border-emerald-400 hover:shadow-md transition flex flex-col items-center justify-center gap-1 group cursor-pointer"
+                  >
+                    <img src={stk.imageUrl} alt={stk.name} className="w-14 h-14 object-cover rounded-md group-hover:scale-105 transition" />
+                    <span className="text-[10px] font-bold text-slate-700">{stk.name}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       )}
 
@@ -1499,28 +1547,13 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
 
       {/* Official LINE Style Bottom Input Form Bar */}
       <form
-        onSubmit={handleSendText}
+        onSubmit={(e) => e.preventDefault()}
         className="bg-white px-2 py-1.5 border-t border-slate-200 flex items-center gap-1.5 z-30 shrink-0 shadow-lg"
       >
         {/* テキスト入力中はアイコンを非表示にして横幅いっぱいに入力欄を展開 */}
         {!inputText.trim() && (
           <>
-            {/* 1. Plus Button (+) */}
-            <button
-              type="button"
-              onClick={() => {
-                setShowPlusMenu(!showPlusMenu);
-                setShowStickerPicker(false);
-              }}
-              className={`p-2 rounded-full transition shrink-0 cursor-pointer ${
-                showPlusMenu ? 'bg-slate-200 text-slate-900' : 'text-slate-500 hover:bg-slate-100'
-              }`}
-              title="プラスメニュー (+)"
-            >
-              <Plus className="w-5 h-5" />
-            </button>
-
-            {/* 2. Camera Button (写真のみ) */}
+            {/* Camera Button (写真のみ) */}
             <button
               type="button"
               onClick={() => openImagePicker()}
@@ -1530,7 +1563,7 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
               <Camera className="w-5 h-5" />
             </button>
 
-            {/* 3. File Button (すべてのファイル) */}
+            {/* File Button (すべてのファイル) */}
             <button
               type="button"
               onClick={() => openFilePicker()}
@@ -1542,16 +1575,23 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
           </>
         )}
 
-        {/* 4. Text Input (expands to full width when typing) */}
+        {/* 4. Text Input: textarea で改行対応（Enterキーは改行、送信は右の送信ボタン） */}
         <div className="flex-1 relative min-w-0 flex items-center">
-          <input
-            type="text"
+          <textarea
+            rows={1}
             value={inputText}
-            onChange={handleTextChange}
+            onChange={(e) => {
+              setInputText(e.target.value);
+              onSendTypingStatus(e.target.value.length > 0);
+              // 高さを内容に合わせて自動調整
+              e.target.style.height = 'auto';
+              e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
+            }}
             onFocus={() => { if (internalClipboard) setShowPasteBar(true); }}
             onBlur={() => setTimeout(() => setShowPasteBar(false), 200)}
             placeholder="メッセージを入力..."
-            className="w-full bg-slate-100 border border-slate-200 focus:border-[#00c300] focus:bg-white rounded-full pl-3.5 pr-10 py-2 text-xs sm:text-sm text-slate-900 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c300]/20 transition"
+            className="w-full bg-slate-100 border border-slate-200 focus:border-[#00c300] focus:bg-white rounded-2xl pl-3.5 pr-10 py-2 text-xs sm:text-sm text-slate-900 font-medium placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#00c300]/20 transition resize-none overflow-hidden leading-relaxed"
+            style={{ minHeight: '36px', maxHeight: '120px' }}
           />
           {/* Inside right Sticker button */}
           <button
@@ -1560,7 +1600,7 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
               setShowStickerPicker(!showStickerPicker);
               setShowPlusMenu(false);
             }}
-            className={`absolute right-1.5 p-1.5 rounded-full transition shrink-0 cursor-pointer ${
+            className={`absolute right-1.5 bottom-1.5 p-1.5 rounded-full transition shrink-0 cursor-pointer ${
               showStickerPicker ? 'bg-emerald-100 text-[#00c300]' : 'text-slate-400 hover:text-slate-600'
             }`}
             title="スタンプ"
@@ -1569,25 +1609,15 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
           </button>
         </div>
 
-        {/* 5. Right Action: Mic when empty, Send when typing */}
-        {inputText.trim() ? (
-          <button
-            type="submit"
-            className="p-2.5 bg-[#00c300] hover:bg-[#00b000] text-white rounded-full transition shrink-0 shadow-sm cursor-pointer active:scale-95 flex items-center justify-center"
-            title="送信"
-          >
-            <Send className="w-4 h-4 fill-current ml-0.5" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setIsRecordingVoice(!isRecordingVoice)}
-            className="p-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-full transition shrink-0 cursor-pointer"
-            title="ボイスメッセージ"
-          >
-            <Mic className="w-4.5 h-4.5" />
-          </button>
-        )}
+        {/* 5. 常に送信ボタンを表示 */}
+        <button
+          type="button"
+          onClick={() => handleSendText()}
+          className="p-2.5 bg-[#00c300] hover:bg-[#00b000] text-white rounded-full transition shrink-0 shadow-sm cursor-pointer active:scale-95 flex items-center justify-center"
+          title="送信"
+        >
+          <Send className="w-4 h-4 fill-current ml-0.5" />
+        </button>
       </form>
 
       {/* Fullscreen Media Lightbox Modal */}

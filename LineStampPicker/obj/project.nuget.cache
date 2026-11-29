@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "dgSpecHash": "68WtwOUuZfU=",
+  "success": false,
+  "projectFilePath": "C:\\source\\repos\\LINE_AIStudio\\StickerCutter\\StickerCutter.csproj",
+  "expectedPackageFiles": [],
+  "logs": [
+    {
+      "code": "NU1301",
+      "level": "Error",
+      "message": "ソース https://api.nuget.org/v3/index.json のサービス インデックスを読み込めません。\r\n  アクセス許可で禁じられた方法でソケットにアクセスしようとしました。 (api.nuget.org:443)\r\n  アクセス許可で禁じられた方法でソケットにアクセスしようとしました。",
+      "projectPath": "C:\\source\\repos\\LINE_AIStudio\\StickerCutter\\StickerCutter.csproj",
+      "filePath": "C:\\source\\repos\\LINE_AIStudio\\StickerCutter\\StickerCutter.csproj",
+      "targetGraphs": []
+    },
+    {
+      "code": "NU1900",
+      "level": "Warning",
+      "message": "パッケージの脆弱性データの取得中にエラーが発生しました: ソース https://api.nuget.org/v3/index.json のサービス インデックスを読み込めません。",
+      "projectPath": "C:\\source\\repos\\LINE_AIStudio\\StickerCutter\\StickerCutter.csproj",
+      "warningLevel": 1,
+      "filePath": "C:\\source\\repos\\LINE_AIStudio\\StickerCutter\\StickerCutter.csproj",
+      "targetGraphs": []
+    }
+  ]
+}
