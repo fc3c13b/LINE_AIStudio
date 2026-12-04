@@ -1587,6 +1587,14 @@ export const ChatRoom: React.FC<ChatRoomProps> = ({
               e.target.style.height = 'auto';
               e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
             }}
+            onKeyDown={(e) => {
+              // Enter キーは常に改行。送信は送信ボタンのみ。
+              if (e.key === 'Enter') {
+                e.stopPropagation();
+                // デフォルト動作（改行挿入）をそのまま通す
+              }
+            }}
+            enterKeyHint="enter"
             onFocus={() => { if (internalClipboard) setShowPasteBar(true); }}
             onBlur={() => setTimeout(() => setShowPasteBar(false), 200)}
             placeholder="メッセージを入力..."

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Capacitor } from '@capacitor/core';
 
 interface SmartphoneFrameProps {
   children: React.ReactNode;
@@ -22,7 +23,13 @@ export const SmartphoneFrame: React.FC<SmartphoneFrameProps> = ({
         height: '100dvh',
         boxSizing: 'border-box',
         paddingTop: 'env(safe-area-inset-top, 0px)',
-        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+        // Android 3ボタンナビゲーションバー（△□≡）では env(safe-area-inset-bottom)
+        // が「未定義」ではなく「0px」として返るため fallback が効かない。
+        // max() で常に最低 56px を保証する。ジェスチャーナビや iOS では
+        // env() がより大きい値を返すのでそちらが優先される。
+        paddingBottom: Capacitor.isNativePlatform()
+          ? 'max(env(safe-area-inset-bottom, 0px), 56px)'
+          : 'env(safe-area-inset-bottom, 0px)',
       }}
     >
       {/* 接続インジケーター: 左上に小さく表示（文字なし、点のみ） */}
